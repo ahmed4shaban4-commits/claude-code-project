@@ -3,6 +3,7 @@
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
   <!-- WebView refuses https pages, even ones served from inside the app, without this. Accounts use it to reach Firebase. -->
   <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <application android:label="@string/app" android:icon="@mipmap/ic" android:theme="@style/App" android:allowBackup="true" android:supportsRtl="true">
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
       android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|fontScale|locale|layoutDirection">

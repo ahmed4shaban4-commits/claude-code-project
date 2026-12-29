@@ -134,7 +134,7 @@ th:last-child,td:last-child{text-align:end;font-weight:800}
 #move{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:2px solid var(--pale);padding-top:12px}#move p{flex:1 1 240px;font-weight:700}
 #login{position:fixed;inset:0;z-index:8;background:var(--field);overflow:auto;display:grid;place-items:center;padding:16px}
 .locked{overflow:hidden}
-#login form{width:100%;max-width:400px;display:grid}#login img{width:210px;margin:-6px auto 6px}#login h2{text-align:center}
+#login form{width:100%;max-width:400px;display:grid}#login img{width:210px;height:auto;margin:-6px auto 6px}#login h2{text-align:center}
 #login .main{margin-top:14px;min-height:50px;font-size:18px}#login .soft{margin-top:8px}
 .show{display:flex!important;align-items:center;gap:8px;min-height:40px;font-weight:400!important}.show input{width:22px;min-height:22px;height:22px;accent-color:var(--hot)}
 .link{min-height:42px;color:var(--hot);font-weight:700;text-decoration:underline}

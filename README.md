@@ -30,7 +30,7 @@ The folder holds `maryam.keystore` and `keystore.pass`. They are **not in this r
 2. Save the web app's config as strict JSON in `cloud/firebase-config.json` (ignored by git) with at least `apiKey`, `projectId` and `appId`.
 3. Build the APK. Without that file it builds with no accounts.
 
-Status: accounts are tested against the Firebase auth emulator with the database offline. Uploading to a real project and syncing between two devices is not tested yet.
+Accounts are tested on the emulator and, with `tests/live.test.js`, against the real project: syncing between two devices, edits made offline, and one account being refused another's data.
 
 ## Pictures
 
@@ -41,6 +41,7 @@ Status: accounts are tested against the Firebase auth emulator with the database
 - `node tests/web.test.js` (needs Playwright)
 - `node tests/apk.test.js <unzipped APK folder>`
 - `tests/cloud.sh` (needs `firebase-tools`)
+- `node tests/live.test.js <unzipped APK folder>` uses the real Firebase project; it makes two throwaway accounts and deletes them
 - `tests/java` holds a Robolectric 3.8 test, run with JDK 8
 
 The browser tests print what they see; `ERRS` should be empty, except for the save failure that `apk.test.js` causes on purpose.
