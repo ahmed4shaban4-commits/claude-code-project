@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">طلبات مريم</string>
+  <color name="field">#FFA9CB</color>
+  <color name="ink">#470B29</color>
+  <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/field</item>
+    <item name="android:statusBarColor">@color/field</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:navigationBarColor">@color/ink</item>
+    <item name="android:colorAccent">#D3165F</item>
+  </style>
+</resources>

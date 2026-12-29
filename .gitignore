@@ -1,0 +1,15 @@
+# signing key and its password: never publish these
+*.keystore
+*.jks
+*.pass
+.env*
+firebase-config.json
+# built or downloaded
+node_modules/
+build/
+dist/
+/3d/out/
+__pycache__/
+*.apk
+*.idsig
+*.zip

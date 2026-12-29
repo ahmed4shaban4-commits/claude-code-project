@@ -1,0 +1,28 @@
+const {chromium,devices}=require('playwright'),fs=require('fs');
+// accounts: run by cloud.sh against the Firebase auth emulator, with the database kept offline
+const path=require('path'),os=require('os');const ROOT=path.join(__dirname,'..'),S=fs.mkdtempSync(path.join(os.tmpdir(),'maryam-'))+'/';const W=S+'www';
+fs.cpSync(ROOT+'/app',W,{recursive:true});fs.copyFileSync(ROOT+'/cloud/dist/cloud.js',W+'/cloud.js');
+fs.writeFileSync(W+'/config.js','window.MARYAM_FIREBASE={apiKey:"fake",projectId:"demo-maryam",appId:"1:1:web:1",test:"http://127.0.0.1:9099"}');
+fs.writeFileSync(W+'/index.html',fs.readFileSync(W+'/index.html','utf8').replace('<script src="app.js">','<script src="config.js"></script><script src="cloud.js"></script><script src="app.js">'));
+(async()=>{const b=await chromium.launch(),errs=[],c=await b.newContext({...devices['Pixel 7']});
+ await c.route(/^https/,r=>{const u=new URL(r.request().url());const f=W+u.pathname;if(u.host!=='appassets.androidplatform.net'||!fs.existsSync(f))return r.abort();const e=f.split('.').pop();r.fulfill({body:fs.readFileSync(f),contentType:{html:'text/html',css:'text/css',js:'text/javascript',webp:'image/webp'}[e]})});
+ const H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};await c.route(/127\.0\.0\.1:9099/,async r=>{const q=r.request();if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:H});const x=await fetch(q.url(),{method:q.method(),headers:{'content-type':q.headers()['content-type']||'application/json'},body:q.postData()||undefined});r.fulfill({status:x.status,headers:{...H,'content-type':'application/json'},body:await x.text()})});
+ const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(''+e));p.on('console',m=>m.type()==='error'&&!/ERR_FAILED|400/.test(m.text())&&errs.push(m.text()));
+ const go=async()=>{await p.goto('https://appassets.androidplatform.net/index.html');await p.waitForTimeout(700)};
+ const num=async()=>{await p.waitForTimeout(250);return p.textContent('#heroNum')},add=async(n,q)=>{await p.fill('#iName',n);await p.fill('#iPrice',q);await p.click('#iSave')},E=()=>p.textContent('#lErr');
+ const sign=async(m,w)=>{await p.fill('#lMail',m);await p.fill('#lPass',w);await p.click('#lGo');await p.waitForTimeout(900)};
+ await go();console.log('1 login shown',await p.isVisible('#login'));await p.screenshot({path:S+'login.png'});
+ await p.click('#lGuest');await add('طماطم','20');console.log('2 guest',await num());await go();console.log('  guest persists',await p.isVisible('#login'),await num());
+ await p.click('#accBtn');await p.click('#lSwap');await sign('bad','123456');console.log('3 bad mail:',await E());await sign('a@test.com','123');console.log('  short:',await E());
+ await sign('a@test.com','secret1');console.log('4 A in',await p.isVisible('#login'),await num(),'|',await p.textContent('#accWho'),'| move:',await p.textContent('#moveSay'));
+ await add('جزر','15');console.log('  A',await num());await p.click('#moveYes');console.log('  after move',await num(),'move hidden',await p.isHidden('#move'));
+ await p.locator('#items li',{hasText:'جزر'}).locator('[data-a=x]').click();console.log('  delete',await num());await p.click('#toast button');console.log('  undo',await num());
+ await p.click('#tab-month');await p.fill('#budget','5000');await p.press('#budget','Tab');await p.click('#tab-work');await p.fill('#wName','تصميم');await p.fill('#wAmt','700');await p.click('[data-p="1"]');await p.click('#wSave');console.log('  work',await num());
+ console.log('  state:',await p.textContent('#accState'));await p.screenshot({path:S+'acc.png',fullPage:true});
+ await go();console.log('5 reopen offline',await num(),await p.isVisible('#login'));await p.click('#tab-month');console.log('  budget',await p.inputValue('#budget'));
+ await p.click('#accBtn');console.log('  logout guard:',await p.textContent('#toast span'));
+ await p.evaluate(()=>MaryamCloud.signOut());await p.waitForTimeout(400);console.log('6 out: login',await p.isVisible('#login'));
+ await p.click('#lSwap');await sign('a@test.com','secret1');console.log('  dup:',await E());
+ await sign('b@test.com','secret2');console.log('  leak:',await p.evaluate(()=>/طماطم|جزر|تصميم/.test(['items','wItems','dayList','owe','monthBars','prices'].map(i=>document.getElementById(i).textContent).join())),'toast hidden',await p.isHidden('#toast'));console.log('7 B sees',await num(),'items',await p.locator('#items li[data-id]').count());await p.click('#tab-day');await add('موز','32');console.log('  B',await num());
+ await p.evaluate(()=>MaryamCloud.signOut());await p.waitForTimeout(400);await sign('a@test.com','wrongpw');console.log('8 wrong:',await E());await sign('a@test.com','secret1');await p.click('#tab-day');console.log('  A again',await num());
+ console.log('ERRS',errs);await b.close();process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});

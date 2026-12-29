@@ -1,0 +1,1 @@
+{"name":"talabat-maryam-cloud","private":true,"scripts":{"build":"esbuild cloud.js --bundle --format=iife --target=chrome85 --minify --outfile=dist/cloud.js"},"dependencies":{"firebase":"^12.0.0"},"devDependencies":{"esbuild":"^0.25.0"}}

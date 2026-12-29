@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>طلبات مريم</title>
+<meta name="claude:search" content="تطبيق طلبات مريم: دفتر مصاريف البيت بالعربي. بيسجل طلبات البيت يوم بيوم بالكمية والسعر، وبيحسب المصروف كل شهر، وفيه صفحة لحساب شغل وخدمات الشخص للناس، وبينزّل شيت إكسل آخر الشهر. شكله بينك مع خضار وشخصية كرتونية 3D ماسكة نوتة. Household grocery expense tracker, budget notebook and freelance income log.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Baloo+Bhaijaan+2:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <img class="deco d1" src="img/broccoli.webp" alt=""><img class="deco d2" src="img/pepper.webp" alt=""><img class="deco d3" src="img/eggplant.webp" alt=""><img class="deco d4" src="img/carrot.webp" alt="">
+  <div class="wrap">
+    <div class="say">
+      <h1>طلبات مريم</h1>
+      <p id="heroLabel">اتصرف النهارده</p>
+      <p id="heroNum">…</p>
+      <p id="heroSub"></p>
+    </div>
+    <img class="maryam" src="img/maryam.webp" width="1100" height="941" alt="مريم، شخصية كرتونية 3D ماسكة نوتة وقلم وجنبها أكياس الخضار">
+  </div>
+</header>
+
+<nav aria-label="الصفحات"><div class="wrap" role="tablist">
+  <button role="tab" id="tab-day" data-tab="day"><img src="img/other.webp" alt="">الطلبات</button>
+  <button role="tab" id="tab-month" data-tab="month"><img src="img/coins.webp" alt="">الشهر</button>
+  <button role="tab" id="tab-work" data-tab="work"><img src="img/work.webp" alt="">شغلي</button>
+</div></nav>
+
+<main class="wrap">
+<p id="notice" role="status" hidden></p>
+
+<section id="day" role="tabpanel" aria-labelledby="tab-day" hidden>
+  <div class="bar">
+    <button class="round" id="weekPrev" aria-label="الأسبوع اللي فات">‹</button>
+    <label class="pick"><span id="dayTitle"></span><input type="date" id="dayPick" aria-label="اختار يوم"></label>
+    <button class="round" id="weekNext" aria-label="الأسبوع اللي جاي">›</button>
+    <button class="soft" id="goToday">النهارده</button>
+  </div>
+  <div id="week"></div>
+  <div class="two">
+    <form id="itemForm" class="panel" autocomplete="off" novalidate>
+      <h2 id="itemFormTitle">اكتب طلب جديد</h2>
+      <div id="cats" role="radiogroup" aria-label="القسم"></div>
+      <label for="iName">الطلب</label>
+      <input id="iName" maxlength="80" placeholder="مثلًا: طماطم">
+      <div id="chips" class="chips"></div>
+      <p id="lastPrice" hidden></p>
+      <div class="f4">
+        <div><label for="iQty">الكمية</label><input id="iQty" inputmode="decimal" value="1"></div>
+        <div><label for="iUnit">الوحدة</label><select id="iUnit"></select></div>
+        <div><label for="iPrice">السعر بالجنيه</label><input id="iPrice" inputmode="decimal" placeholder="0"></div>
+        <div><label for="iPer">السعر ده</label><select id="iPer"><option value="u">للوحدة</option><option value="t">للكمية كلها</option></select></div>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="حالة الطلب">
+        <label><input type="radio" name="iB" id="iB1" value="1" checked><span>اتشترى</span></label>
+        <label><input type="radio" name="iB" id="iB0" value="0"><span>لسه هيتشترى</span></label>
+      </div>
+      <p id="calc" aria-live="polite"></p>
+      <p id="iErr" class="err" role="alert"></p>
+      <div class="acts"><button class="main" id="iSave">ضيف الطلب</button><button type="button" class="soft" id="iCancel" hidden>إلغاء</button></div>
+    </form>
+    <div>
+      <div class="head"><h2>طلبات اليوم</h2><button class="soft" id="copyList" hidden>انسخ اللي ناقص</button></div>
+      <p id="late" hidden></p>
+      <ul id="items" class="rows"></ul>
+      <p id="dayFoot"></p>
+    </div>
+  </div>
+</section>
+
+<section id="month" role="tabpanel" aria-labelledby="tab-month" hidden>
+  <div class="bar">
+    <button class="round" data-mv="-1" aria-label="الشهر اللي فات">‹</button><h2 class="mTitle"></h2><button class="round" data-mv="1" aria-label="الشهر اللي جاي">›</button>
+    <button class="main xls">نزّل شيت Excel</button>
+  </div>
+  <div class="panel">
+    <div class="head"><h2>المصروف يوم بيوم</h2><output id="barTip"></output></div>
+    <div id="bars"></div><div id="ticks" aria-hidden="true"></div>
+    <dl id="mStats" class="stats"></dl>
+    <div id="budgetRow"><label for="budget">ميزانية البيت في الشهر</label><input id="budget" inputmode="decimal" placeholder="مثلًا 6000"><div id="budgetBar"><i></i></div><p id="budgetSay"></p></div>
+  </div>
+  <div class="two even">
+    <div><h2>راحت على إيه</h2><ul id="catBars"></ul></div>
+    <div><h2>شهر بشهر</h2><ul id="monthBars"></ul></div>
+  </div>
+  <div class="head"><h2>أسعار الحاجات</h2><input id="find" type="search" placeholder="دوّر على صنف" aria-label="دوّر على صنف"></div>
+  <table id="prices"><thead><tr><th>الصنف</th><th>الكمية</th><th>آخر سعر</th><th>اتصرف</th></tr></thead><tbody></tbody></table>
+  <h2>الأيام بالتفصيل</h2>
+  <ul id="dayList" class="rows"></ul>
+  <div id="backup" hidden><p>البيانات محفوظة على الجهاز ده بس. احفظ نسخة كل فترة علشان لو غيّرت الموبايل.</p><button class="main" id="bkSave">احفظ نسخة احتياطية</button><button class="soft" id="bkOpen">رجّع نسخة</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div>
+</section>
+
+<section id="work" role="tabpanel" aria-labelledby="tab-work" hidden>
+  <div class="bar">
+    <button class="round" data-mv="-1" aria-label="الشهر اللي فات">‹</button><h2 class="mTitle"></h2><button class="round" data-mv="1" aria-label="الشهر اللي جاي">›</button>
+    <button class="main xls">نزّل شيت Excel</button>
+  </div>
+  <dl id="wStats" class="stats slab"></dl>
+  <div class="two">
+    <form id="workForm" class="panel" autocomplete="off" novalidate>
+      <h2 id="workFormTitle">سجّل شغل جديد</h2>
+      <div class="seg" role="radiogroup" aria-label="النوع">
+        <label><input type="radio" name="wK" id="wK1" value="job" checked><span>خدمة عملتها</span></label>
+        <label><input type="radio" name="wK" id="wK0" value="exp"><span>مصروف على الشغل</span></label>
+      </div>
+      <label for="wName" id="wNameL">الخدمة</label><input id="wName" maxlength="120" placeholder="مثلًا: مونتاج فيديو">
+      <div class="f2">
+        <div id="wWhoBox"><label for="wWho">العميل</label><input id="wWho" maxlength="80" placeholder="الاسم"></div>
+        <div><label for="wDate">التاريخ</label><input type="date" id="wDate"></div>
+        <div><label for="wAmt" id="wAmtL">السعر المتفق عليه</label><input id="wAmt" inputmode="decimal" placeholder="0"></div>
+        <div id="wPaidBox"><label for="wPaid">وصلك منه كام</label><input id="wPaid" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div class="chips" id="paidChips"><button type="button" data-p="1">وصل كله</button><button type="button" data-p=".5">النص</button><button type="button" data-p="0">لسه ما وصلش</button></div>
+      <label for="wNote">ملاحظة</label><input id="wNote" maxlength="200" placeholder="لو فيه حاجة تفتكرها">
+      <p id="wErr" class="err" role="alert"></p>
+      <div class="acts"><button class="main" id="wSave">سجّل</button><button type="button" class="soft" id="wCancel" hidden>إلغاء</button></div>
+    </form>
+    <div>
+      <h2>حساب الشهر</h2><ul id="wItems" class="rows"></ul>
+      <div id="oweBox" hidden><h2>فلوس لسه ليك بره</h2><ul id="owe"></ul></div>
+    </div>
+  </div>
+</section>
+<div id="account" hidden>
+  <div><b id="accWho" dir="auto"></b><p id="accState"></p></div><button class="soft" id="accBtn"></button>
+  <div id="move" hidden><p id="moveSay"></p><button class="main" id="moveYes">ضيفهم لحسابي</button><button class="soft" id="moveNo">لأ</button></div>
+</div>
+</main>
+<footer aria-hidden="true"><div class="wrap"><img src="img/carrot.webp" alt=""><img src="img/veg.webp" alt=""><img src="img/cucumber.webp" alt=""><img src="img/pepper.webp" alt=""><img src="img/eggplant.webp" alt=""><img src="img/broccoli.webp" alt=""><img src="img/fruit.webp" alt=""></div></footer>
+<div id="login" hidden><form id="loginForm" class="panel" novalidate>
+  <img src="img/maryam.webp" alt=""><h2 id="lTitle">ادخل على حسابك</h2>
+  <label for="lMail">الإيميل</label><input id="lMail" type="email" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false">
+  <label for="lPass">كلمة السر</label><input id="lPass" type="password" dir="ltr" autocomplete="current-password">
+  <label class="show"><input type="checkbox" id="lShow"> وريني كلمة السر</label>
+  <p id="lErr" class="err" role="alert"></p>
+  <button class="main" id="lGo">دخول</button>
+  <button type="button" class="soft" id="lSwap">ما عنديش حساب، اعمل واحد</button>
+  <button type="button" class="link" id="lForgot">نسيت كلمة السر</button>
+  <button type="button" class="link" id="lGuest">استخدمه من غير حساب، على الموبايل ده بس</button>
+</form></div>
+<div id="toast" role="status" hidden><span></span><button></button></div>
+<script src="app.js"></script>
+</body>
+</html>
